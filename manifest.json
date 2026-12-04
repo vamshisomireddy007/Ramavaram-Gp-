@@ -1,0 +1,25 @@
+{
+  "name": "Village Household Survey Portal",
+  "short_name": "GP Survey",
+  "description": "Gram Panchayat Village Household Survey & Excel Export System (Wards 1-12)",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f8fafc",
+  "theme_color": "#065f46",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23065f46'/%3E%3Cpath d='M96 42L44 82v68h36v-40h32v40h36V82L96 42z' fill='%23ffffff'/%3E%3Ccircle cx='144' cy='50' r='16' fill='%2310b981'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='106' fill='%23065f46'/%3E%3Cpath d='M256 112L116 218v182h96V292h88v108h96V218L256 112z' fill='%23ffffff'/%3E%3Ccircle cx='384' cy='132' r='42' fill='%2310b981'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
