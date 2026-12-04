@@ -3,371 +3,487 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GP Household Survey App</title>
+  <title>Village Household Survey Register</title>
+  <!-- SheetJS library for exporting real .xlsx Excel files -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <style>
-    :root { --primary: #1b5e20; --bg: #f4f6f5; --card: #ffffff; --border: #cfd8dc; }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: #222; padding-bottom: 40px; }
-    header { background: var(--primary); color: #fff; padding: 16px; position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; }
-    header h1 { margin: 0; font-size: 1.15rem; }
-    .badge { background: #fff; color: var(--primary); padding: 4px 12px; border-radius: 12px; font-weight: 700; font-size: 0.9rem; }
-    .container { max-width: 640px; margin: 16px auto; padding: 0 12px; }
-    .card { background: var(--card); border-radius: 10px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
-    h2 { margin-top: 0; font-size: 1rem; color: var(--primary); border-bottom: 1px solid #eee; padding-bottom: 8px; }
-    label { display: block; font-size: 0.88rem; font-weight: 600; margin: 10px 0 4px; }
-    input, select, textarea { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 1rem; background: #fff; }
-    .member-box { background: #f9fbf9; border: 1px solid #c8e6c9; border-radius: 8px; padding: 12px; margin-bottom: 12px; }
-    .member-header { display: flex; justify-content: space-between; align-items: center; font-weight: 700; color: var(--primary); margin-bottom: 6px; }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .btn { display: block; width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; margin-top: 8px; text-align: center; }
-    .btn-add { background: #e8f5e9; color: var(--primary); border: 1px dashed var(--primary); }
-    .btn-save { background: var(--primary); color: #fff; }
-    .btn-export { background: #0277bd; color: #fff; }
-    .btn-remove { background: #ffebee; color: #c62828; border: none; padding: 4px 10px; border-radius: 4px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
-    .btn-clear { background: #eeeeee; color: #555; font-size: 0.85rem; padding: 8px; }
-    .status { text-align: center; font-size: 0.95rem; color: #1b5e20; background: #e8f5e9; padding: 10px; border-radius: 6px; font-weight: 600; margin-top: 10px; display: none; }
-    
-    /* Saved Households List Styling */
-    .hh-item { border: 1px solid #e0e0e0; border-left: 4px solid var(--primary); border-radius: 6px; padding: 10px 12px; margin-bottom: 10px; background: #fafafa; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .hh-info { font-size: 0.9rem; line-height: 1.4; }
-    .hh-title { font-weight: 700; color: #111; font-size: 0.95rem; }
-    .hh-sub { color: #555; font-size: 0.82rem; }
-    .empty-msg { color: #777; font-size: 0.9rem; text-align: center; padding: 12px 0; }
+    :root {
+      --primary: #1b5e20;
+      --primary-light: #e8f5e9;
+      --accent: #0277bd;
+      --danger: #c62828;
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --border: #cfd8dc;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { margin: 0; padding: 16px; background: var(--bg); color: #263238; }
+    .container { max-width: 960px; margin: 0 auto; }
+    header {
+      background: var(--primary);
+      color: white;
+      padding: 18px 22px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    header h1 { margin: 0; font-size: 1.35rem; }
+    header p { margin: 4px 0 0; font-size: 0.85rem; opacity: 0.9; }
+    .card {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+      border: 1px solid var(--border);
+    }
+    h2 { margin-top: 0; font-size: 1.1rem; color: var(--primary); border-bottom: 2px solid var(--primary-light); padding-bottom: 8px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+    .form-group { display: flex; flex-direction: column; }
+    label { font-size: 0.82rem; font-weight: 600; margin-bottom: 5px; color: #37474f; }
+    input, select {
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-light); }
+    .member-box {
+      background: #fafafa;
+      border: 1px solid #e0e0e0;
+      border-left: 4px solid var(--primary);
+      padding: 14px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+    .member-title { font-weight: 700; font-size: 0.9rem; margin-bottom: 10px; color: var(--primary); }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+    button {
+      padding: 11px 18px;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    button:hover { opacity: 0.92; }
+    .btn-save { background: var(--primary); color: white; }
+    .btn-excel { background: var(--accent); color: white; }
+    .btn-clear { background: #eceff1; color: #37474f; }
+    .btn-del { background: var(--danger); color: white; padding: 5px 10px; font-size: 0.8rem; }
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 10px; border-bottom: 1px solid #eceff1; text-align: left; }
+    th { background: var(--primary-light); color: var(--primary); font-weight: 700; }
+    .table-wrap { overflow-x: auto; }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--primary-light);
+      color: var(--primary);
+    }
   </style>
 </head>
 <body>
 
-<header>
-  <h1>GP Household Survey</h1>
-  <span class="badge" id="savedCount">Saved: 0</span>
-</header>
-
 <div class="container">
-  <form id="surveyForm">
-    <!-- SECTION 1: HOUSEHOLD DETAILS -->
-    <div class="card">
-      <h2>1. Household & Property Details</h2>
-      <div class="row">
-        <div>
-          <label>Ward Number *</label>
-          <select id="ward" required>
-            <option value="">Select Ward</option>
-            <option>Ward 1</option><option>Ward 2</option><option>Ward 3</option>
-            <option>Ward 4</option><option>Ward 5</option><option>Ward 6</option>
-            <option>Ward 7</option><option>Ward 8</option><option>Ward 9</option><option>Ward 10</option>
-          </select>
-        </div>
-        <div>
-          <label>House / Door No. *</label>
-          <input type="text" id="doorNo" placeholder="e.g., 2-45/A" required />
-        </div>
+  <header>
+    <div>
+      <h1>Village Household Survey Portal</h1>
+      <p>Door-to-Door Data Collection & Excel Register (Wards 1 – 12)</p>
+    </div>
+    <div>
+      <button class="btn-excel" onclick="exportToExcel()">📥 Download Excel (.xlsx)</button>
+    </div>
+  </header>
+
+  <!-- DATA ENTRY FORM -->
+  <form id="surveyForm" class="card">
+    <h2>1. Household & Property Details</h2>
+    <div class="grid">
+      <div class="form-group">
+        <label for="ward">Ward Number (1 to 12) *</label>
+        <select id="ward" required>
+          <option value="">-- Select Ward --</option>
+          <option value="Ward 1">Ward 1</option>
+          <option value="Ward 2">Ward 2</option>
+          <option value="Ward 3">Ward 3</option>
+          <option value="Ward 4">Ward 4</option>
+          <option value="Ward 5">Ward 5</option>
+          <option value="Ward 6">Ward 6</option>
+          <option value="Ward 7">Ward 7</option>
+          <option value="Ward 8">Ward 8</option>
+          <option value="Ward 9">Ward 9</option>
+          <option value="Ward 10">Ward 10</option>
+          <option value="Ward 11">Ward 11</option>
+          <option value="Ward 12">Ward 12</option>
+        </select>
       </div>
 
-      <div class="row">
-        <div>
-          <label>Assessment Number</label>
-          <input type="text" id="assessmentNo" placeholder="e.g., 1045" />
-        </div>
-        <div>
-          <label>Mobile Number</label>
-          <input type="tel" id="mobile" placeholder="10-digit number" />
-        </div>
+      <div class="form-group">
+        <label for="houseNo">House Number *</label>
+        <input type="text" id="houseNo" placeholder="e.g. 1-45/A" required />
       </div>
 
-      <label>Head of Household Name *</label>
-      <input type="text" id="headName" required />
-
-      <label>Father / Husband Name *</label>
-      <input type="text" id="relationName" required />
-
-      <div class="row">
-        <div>
-          <label>Social Category</label>
-          <select id="category">
-            <option>BC</option><option>SC</option><option>ST</option><option>OC</option><option>Minority</option>
-          </select>
-        </div>
-        <div>
-          <label>Ration Card Type</label>
-          <select id="rationCard">
-            <option>White / Food Security</option><option>Pink</option><option>Antyodaya</option><option>None</option>
-          </select>
-        </div>
+      <div class="form-group">
+        <label for="assessmentNo">Assessment Number</label>
+        <input type="text" id="assessmentNo" placeholder="GP Assessment No." />
       </div>
 
-      <label>Ration Card Number</label>
-      <input type="text" id="rationCardNo" placeholder="e.g., 360100XXXXXX" />
+      <div class="form-group">
+        <label for="headName">Head of Household Name *</label>
+        <input type="text" id="headName" placeholder="Full Name" required />
+      </div>
+
+      <div class="form-group">
+        <label for="fatherName">Father's / Husband's Name *</label>
+        <input type="text" id="fatherName" placeholder="Father / Husband Name" required />
+      </div>
+
+      <div class="form-group">
+        <label for="phone">Phone Number</label>
+        <input type="tel" id="phone" maxlength="10" pattern="[0-9]{10}" placeholder="10-digit Mobile No." />
+      </div>
+
+      <div class="form-group">
+        <label for="rationCard">Ration Card Number</label>
+        <input type="text" id="rationCard" placeholder="FSC / Ration Card No." />
+      </div>
+
+      <div class="form-group">
+        <label for="houseType">House Type *</label>
+        <select id="houseType" required>
+          <option value="">-- Select House Type --</option>
+          <option value="RCC / Pucca">RCC / Pucca</option>
+          <option value="Tiled / Semi-Pucca">Tiled / Semi-Pucca</option>
+          <option value="Sheet / Asbestos">Sheet / Asbestos</option>
+          <option value="Hut / Kutcha">Hut / Kutcha</option>
+          <option value="Open Plot">Open Plot</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="waterConn">Water Connection *</label>
+        <select id="waterConn" required>
+          <option value="Yes - Tap Connection">Yes - Tap Connection</option>
+          <option value="No - Public Tap/Bore">No - Public Tap/Bore</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="housingScheme">Govt. Housing Scheme</label>
+        <select id="housingScheme">
+          <option value="None">None</option>
+          <option value="Indiramma Illu">Indiramma Illu</option>
+          <option value="2BHK Dignity Housing">2BHK Dignity Housing</option>
+          <option value="PMAY (Gramin)">PMAY (Gramin)</option>
+          <option value="Other State Scheme">Other State Scheme</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="pensionStatus">Govt. Pension *</label>
+        <select id="pensionStatus" onchange="togglePensionType()" required>
+          <option value="No">No</option>
+          <option value="Yes">Yes</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="pensionType">Type of Pension</label>
+        <select id="pensionType" disabled>
+          <option value="N/A">N/A</option>
+          <option value="Old Age Pension">Old Age Pension</option>
+          <option value="Widow Pension">Widow Pension</option>
+          <option value="Disabled (PH) Pension">Disabled (PH) Pension</option>
+          <option value="Single Woman Pension">Single Woman Pension</option>
+          <option value="Toddy Tapper / Weaver / Beedi">Toddy Tapper / Weaver / Beedi</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
     </div>
 
-    <!-- SECTION 2: FAMILY MEMBERS -->
-    <div class="card">
-      <h2>2. Family Members</h2>
-      <div id="membersContainer"></div>
-      <button type="button" class="btn btn-add" id="addMemberBtn">+ Add Family Member</button>
-    </div>
-
-    <!-- SECTION 3: AMENITIES -->
-    <div class="card">
-      <h2>3. Housing & Basic Amenities</h2>
-      <div class="row">
-        <div>
-          <label>House Type</label>
-          <select id="houseType">
-            <option>Pucca</option><option>Semi-Pucca</option><option>Kutcha</option>
-          </select>
-        </div>
-        <div>
-          <label>Individual Toilet?</label>
-          <select id="toilet">
-            <option>Yes</option><option>No</option>
-          </select>
-        </div>
+    <h2 style="margin-top: 24px;">2. Family Members Details</h2>
+    <div class="grid" style="margin-bottom: 16px;">
+      <div class="form-group" style="max-width: 260px;">
+        <label for="memberCount">Number of Family Members *</label>
+        <input type="number" id="memberCount" min="1" max="20" value="1" onchange="renderMemberFields()" onkeyup="renderMemberFields()" required />
       </div>
-
-      <label>Drinking Water Source</label>
-      <select id="water">
-        <option>Mission Bhagiratha Tap</option><option>Borewell</option><option>Public Tap</option><option>Other</option>
-      </select>
-
-      <label>Active Pensions / Remarks</label>
-      <textarea id="remarks" rows="2" placeholder="e.g., Old Age Pension, Drainage repair needed"></textarea>
     </div>
 
-    <button type="submit" class="btn btn-save">Save Household Record</button>
-    <div class="status" id="statusMsg"></div>
+    <div id="membersContainer"></div>
+
+    <div class="btn-row">
+      <button type="submit" class="btn-save">💾 Save Household Record</button>
+      <button type="button" class="btn-clear" onclick="resetForm()">Reset Form</button>
+    </div>
   </form>
 
-  <!-- SECTION 4: ENTERED HOUSEHOLDS LIST -->
-  <div class="card" style="margin-top: 20px;">
-    <h2>4. Saved Households List (<span id="listCount">0</span>)</h2>
-    <div id="householdList"></div>
-  </div>
-
-  <!-- SECTION 5: DATA EXPORT -->
+  <!-- SAVED RECORDS TABLE -->
   <div class="card">
-    <h2>5. Export Survey Data</h2>
-    <p style="font-size: 0.85rem; color: #555; margin-top: 0;">
-      Records stay saved on this phone offline. Download CSV to open in Excel or Google Sheets.
-    </p>
-    <button type="button" class="btn btn-export" id="exportBtn">Download Survey Data (CSV)</button>
-    <button type="button" class="btn btn-clear" id="clearBtn">Clear All Saved Data</button>
+    <div class="toolbar">
+      <h2 style="border:none; margin:0;">Saved Households (<span id="recordCount">0</span>)</h2>
+      <div>
+        <select id="filterWard" onchange="renderTable()">
+          <option value="ALL">Filter: All Wards</option>
+          <option value="Ward 1">Ward 1</option>
+          <option value="Ward 2">Ward 2</option>
+          <option value="Ward 3">Ward 3</option>
+          <option value="Ward 4">Ward 4</option>
+          <option value="Ward 5">Ward 5</option>
+          <option value="Ward 6">Ward 6</option>
+          <option value="Ward 7">Ward 7</option>
+          <option value="Ward 8">Ward 8</option>
+          <option value="Ward 9">Ward 9</option>
+          <option value="Ward 10">Ward 10</option>
+          <option value="Ward 11">Ward 11</option>
+          <option value="Ward 12">Ward 12</option>
+        </select>
+        <button class="btn-excel" onclick="exportToExcel()">📥 Export Excel</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Ward</th>
+            <th>House No.</th>
+            <th>Head of Family</th>
+            <th>Father Name</th>
+            <th>Members</th>
+            <th>Pension</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="recordsBody"></tbody>
+      </table>
+    </div>
   </div>
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-  const STORAGE_KEY = 'gp_household_survey_v3';
-  const membersContainer = document.getElementById('membersContainer');
-  const surveyForm = document.getElementById('surveyForm');
-  const statusMsg = document.getElementById('statusMsg');
+  const STORAGE_KEY = 'village_household_records_v1';
+  let households = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
 
-  function renumberMembers() {
-    const boxes = membersContainer.querySelectorAll('.member-box');
-    boxes.forEach((box, index) => {
-      const num = index + 1;
-      box.querySelector('.member-title').textContent = `Member #${num}`;
-      const removeBtn = box.querySelector('.btn-remove');
-      if (removeBtn) {
-        removeBtn.style.display = boxes.length > 1 ? 'inline-block' : 'none';
-      }
-    });
-  }
-
-  function addMember() {
-    const div = document.createElement('div');
-    div.className = 'member-box';
-    div.innerHTML = `
-      <div class="member-header">
-        <span class="member-title">Member</span>
-        <button type="button" class="btn-remove">Remove</button>
-      </div>
-      <label>Full Name *</label>
-      <input type="text" class="m-name" required />
-      <div class="row">
-        <div>
-          <label>Age *</label>
-          <input type="number" class="m-age" min="0" max="120" required />
-        </div>
-        <div>
-          <label>Gender *</label>
-          <select class="m-gender">
-            <option>Male</option><option>Female</option><option>Other</option>
-          </select>
-        </div>
-      </div>
-      <label>Occupation *</label>
-      <select class="m-occupation">
-        <option>Agriculture / Farmer</option>
-        <option>Daily Wage / MGNREGA Labour</option>
-        <option>Student</option>
-        <option>Homemaker</option>
-        <option>Private Sector</option>
-        <option>Government Employee</option>
-        <option>Self-Employed / Business</option>
-        <option>Unemployed</option>
-        <option>Retired / Elderly</option>
-      </select>
-    `;
-
-    div.querySelector('.btn-remove').addEventListener('click', function() {
-      div.remove();
-      renumberMembers();
-    });
-
-    membersContainer.appendChild(div);
-    renumberMembers();
-  }
-
-  function getSavedRecords() {
-    try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-    } catch (err) {
-      return [];
+  function togglePensionType() {
+    const status = document.getElementById('pensionStatus').value;
+    const typeEl = document.getElementById('pensionType');
+    if (status === 'Yes') {
+      typeEl.disabled = false;
+      if (typeEl.value === 'N/A') typeEl.value = 'Old Age Pension';
+    } else {
+      typeEl.value = 'N/A';
+      typeEl.disabled = true;
     }
   }
 
-  function saveRecords(records) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
-    renderSavedList();
-  }
+  function renderMemberFields() {
+    const count = Math.min(Math.max(parseInt(document.getElementById('memberCount').value) || 1, 1), 20);
+    const container = document.getElementById('membersContainer');
+    
+    // Preserve existing typed values if resizing
+    const existing = [];
+    container.querySelectorAll('.member-box').forEach(box => {
+      existing.push({
+        name: box.querySelector('.m-name').value,
+        gender: box.querySelector('.m-gender').value,
+        occupation: box.querySelector('.m-occ').value,
+        aadhaar: box.querySelector('.m-aadhaar').value
+      });
+    });
 
-  function renderSavedList() {
-    const records = getSavedRecords();
-    document.getElementById('savedCount').textContent = `Saved: ${records.length}`;
-    document.getElementById('listCount').textContent = records.length;
-
-    const listEl = document.getElementById('householdList');
-    if (records.length === 0) {
-      listEl.innerHTML = '<div class="empty-msg">No households saved yet. Fill the form above and tap Save.</div>';
-      return;
-    }
-
-    listEl.innerHTML = '';
-    // Show newest entries at the top
-    records.slice().reverse().forEach((r, revIdx) => {
-      const actualIndex = records.length - 1 - revIdx;
-      const memberNames = r.members.map(m => `${m.name} (${m.age})`).join(', ');
-      
-      const item = document.createElement('div');
-      item.className = 'hh-item';
-      item.innerHTML = `
-        <div class="hh-info">
-          <div class="hh-title">${r.ward} | Door No: ${r.doorNo} — ${r.headName}</div>
-          <div class="hh-sub">
-            S/o or W/o: ${r.relationName} ${r.assessmentNo ? `| Assmt: ${r.assessmentNo}` : ''}<br/>
-            Members (${r.members.length}): ${memberNames}
+    container.innerHTML = '';
+    for (let i = 0; i < count; i++) {
+      const data = existing[i] || { name: '', gender: 'Male', occupation: '', aadhaar: '' };
+      const div = document.createElement('div');
+      div.className = 'member-box';
+      div.innerHTML = `
+        <div class="member-title">Member #${i + 1} ${i === 0 ? '(Head of Household)' : ''}</div>
+        <div class="grid">
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" class="m-name" value="${data.name}" placeholder="Member Name" required />
+          </div>
+          <div class="form-group">
+            <label>Gender *</label>
+            <select class="m-gender" required>
+              <option value="Male" ${data.gender === 'Male' ? 'selected' : ''}>Male</option>
+              <option value="Female" ${data.gender === 'Female' ? 'selected' : ''}>Female</option>
+              <option value="Other" ${data.gender === 'Other' ? 'selected' : ''}>Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Occupation *</label>
+            <input type="text" class="m-occ" value="${data.occupation}" placeholder="e.g. Agriculture, Coolie, Student" required />
+          </div>
+          <div class="form-group">
+            <label>Aadhaar Number (12 Digits)</label>
+            <input type="text" class="m-aadhaar" value="${data.aadhaar}" maxlength="12" pattern="[0-9]{12}" placeholder="12-digit Aadhaar" />
           </div>
         </div>
-        <button type="button" class="btn-remove">Delete</button>
       `;
-
-      item.querySelector('.btn-remove').addEventListener('click', function() {
-        if (confirm(`Delete Door No. ${r.doorNo} (${r.headName})?`)) {
-          const updated = getSavedRecords();
-          updated.splice(actualIndex, 1);
-          saveRecords(updated);
-        }
-      });
-
-      listEl.appendChild(item);
-    });
+      container.appendChild(div);
+    }
   }
 
-  document.getElementById('addMemberBtn').addEventListener('click', addMember);
-
-  surveyForm.addEventListener('submit', function(e) {
+  document.getElementById('surveyForm').addEventListener('submit', function(e) {
     e.preventDefault();
-    const savedWard = document.getElementById('ward').value;
 
-    const memberBoxes = membersContainer.querySelectorAll('.member-box');
-    const members = Array.from(memberBoxes).map(box => ({
-      name: box.querySelector('.m-name').value.trim(),
-      age: box.querySelector('.m-age').value,
-      gender: box.querySelector('.m-gender').value,
-      occupation: box.querySelector('.m-occupation').value
-    }));
+    const members = [];
+    document.querySelectorAll('.member-box').forEach((box, idx) => {
+      members.push({
+        memberSlNo: idx + 1,
+        name: box.querySelector('.m-name').value.trim(),
+        gender: box.querySelector('.m-gender').value,
+        occupation: box.querySelector('.m-occ').value.trim(),
+        aadhaar: box.querySelector('.m-aadhaar').value.trim()
+      });
+    });
 
     const record = {
-      timestamp: new Date().toLocaleString(),
-      ward: savedWard,
-      doorNo: document.getElementById('doorNo').value.trim(),
+      id: Date.now(),
+      ward: document.getElementById('ward').value,
+      houseNo: document.getElementById('houseNo').value.trim(),
       assessmentNo: document.getElementById('assessmentNo').value.trim(),
       headName: document.getElementById('headName').value.trim(),
-      relationName: document.getElementById('relationName').value.trim(),
-      mobile: document.getElementById('mobile').value.trim(),
-      category: document.getElementById('category').value,
-      rationCard: document.getElementById('rationCard').value,
-      rationCardNo: document.getElementById('rationCardNo').value.trim(),
+      fatherName: document.getElementById('fatherName').value.trim(),
+      rationCard: document.getElementById('rationCard').value.trim(),
+      phone: document.getElementById('phone').value.trim(),
       houseType: document.getElementById('houseType').value,
-      toilet: document.getElementById('toilet').value,
-      water: document.getElementById('water').value,
-      remarks: document.getElementById('remarks').value.trim(),
+      waterConn: document.getElementById('waterConn').value,
+      housingScheme: document.getElementById('housingScheme').value,
+      pensionStatus: document.getElementById('pensionStatus').value,
+      pensionType: document.getElementById('pensionType').value,
+      memberCount: members.length,
       members: members
     };
 
-    const records = getSavedRecords();
-    records.push(record);
-    saveRecords(records);
-
-    // Reset form while keeping Ward selected
-    surveyForm.reset();
-    document.getElementById('ward').value = savedWard;
-    membersContainer.innerHTML = '';
-    addMember();
-
-    statusMsg.textContent = `✓ Saved Door No. ${record.doorNo} (${members.length} members). Total saved: ${records.length}`;
-    statusMsg.style.display = 'block';
-    setTimeout(() => { statusMsg.style.display = 'none'; }, 5000);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    households.push(record);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(households));
+    renderTable();
+    resetForm();
+    alert('Household record saved successfully!');
   });
 
-  document.getElementById('exportBtn').addEventListener('click', function() {
-    const records = getSavedRecords();
-    if (!records.length) {
-      alert('No survey records saved yet.');
+  function resetForm() {
+    document.getElementById('surveyForm').reset();
+    togglePensionType();
+    renderMemberFields();
+  }
+
+  function deleteRecord(id) {
+    if (!confirm('Delete this household record?')) return;
+    households = households.filter(h => h.id !== id);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(households));
+    renderTable();
+  }
+
+  function renderTable() {
+    const filter = document.getElementById('filterWard').value;
+    const tbody = document.getElementById('recordsBody');
+    const filtered = filter === 'ALL' ? households : households.filter(h => h.ward === filter);
+    
+    document.getElementById('recordCount').textContent = filtered.length;
+    tbody.innerHTML = '';
+
+    filtered.forEach(h => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><span class="badge">${h.ward}</span></td>
+        <td><strong>${h.houseNo}</strong></td>
+        <td>${h.headName}</td>
+        <td>${h.fatherName}</td>
+        <td>${h.memberCount}</td>
+        <td>${h.pensionStatus === 'Yes' ? h.pensionType : 'No'}</td>
+        <td><button class="btn-del" onclick="deleteRecord(${h.id})">Delete</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function exportToExcel() {
+    if (households.length === 0) {
+      alert('No records available to export.');
       return;
     }
 
-    const headers = [
-      'Timestamp', 'Ward', 'Door No', 'Assessment No', 'Head of Household',
-      'Father / Husband Name', 'Mobile', 'Category', 'Ration Card Type',
-      'Ration Card No', 'House Type', 'Toilet', 'Water',
-      'Member No', 'Member Name', 'Age', 'Gender', 'Occupation', 'Remarks'
-    ];
+    // Sheet 1: Master Household Data
+    const householdRows = households.map((h, index) => ({
+      'Sl. No': index + 1,
+      'Ward Number': h.ward,
+      'House Number': h.houseNo,
+      'Assessment Number': h.assessmentNo,
+      'Head of Household': h.headName,
+      'Father / Husband Name': h.fatherName,
+      'Ration Card Number': h.rationCard,
+      'Phone Number': h.phone,
+      'No. of Family Members': h.memberCount,
+      'Family Members (Name - Gender - Occupation - Aadhaar)': h.members
+        .map(m => `${m.name} (${m.gender}, ${m.occupation}, Aadhaar: ${m.aadhaar || 'N/A'})`)
+        .join(' | '),
+      'House Type': h.houseType,
+      'Water Connection': h.waterConn,
+      'Govt. Housing Scheme': h.housingScheme,
+      'Govt. Pension': h.pensionStatus,
+      'Type of Pension': h.pensionType
+    }));
 
-    const rows = [headers.join(',')];
-    records.forEach(r => {
-      r.members.forEach((m, idx) => {
-        const row = [
-          r.timestamp, r.ward, r.doorNo, r.assessmentNo, r.headName,
-          r.relationName, r.mobile, r.category, r.rationCard,
-          r.rationCardNo, r.houseType, r.toilet, r.water,
-          idx + 1, m.name, m.age, m.gender, m.occupation, r.remarks
-        ].map(val => `"${String(val || '').replace(/"/g, '""')}"`);
-        rows.push(row.join(','));
+    // Sheet 2: Detailed Family Member-wise Register
+    const memberRows = [];
+    households.forEach(h => {
+      h.members.forEach(m => {
+        memberRows.push({
+          'Ward Number': h.ward,
+          'House Number': h.houseNo,
+          'Assessment Number': h.assessmentNo,
+          'Head of Household': h.headName,
+          'Member Sl. No': m.memberSlNo,
+          'Member Name': m.name,
+          'Gender': m.gender,
+          'Occupation': m.occupation,
+          'Aadhaar Number': m.aadhaar,
+          'Ration Card Number': h.rationCard,
+          'Phone Number': h.phone
+        });
       });
     });
 
-    const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = `GP_Household_Survey_${new Date().toISOString().slice(0,10)}.csv`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  });
+    const wb = XLSX.utils.book_new();
+    const wsHouseholds = XLSX.utils.json_to_sheet(householdRows);
+    const wsMembers = XLSX.utils.json_to_sheet(memberRows);
 
-  document.getElementById('clearBtn').addEventListener('click', function() {
-    if (confirm('Are you sure? Export CSV first before clearing all saved data!')) {
-      localStorage.removeItem(STORAGE_KEY);
-      renderSavedList();
-    }
-  });
+    XLSX.utils.book_append_sheet(wb, wsHouseholds, 'Households_Master');
+    XLSX.utils.book_append_sheet(wb, wsMembers, 'Family_Members_List');
 
-  // Start with Member #1 and load existing saved list
-  addMember();
-  renderSavedList();
-});
+    const dateStr = new Date().toISOString().slice(0, 10);
+    XLSX.writeFile(wb, `Village_Household_Survey_${dateStr}.xlsx`);
+  }
+
+  // Initialize first member row & load saved table on startup
+  renderMemberFields();
+  renderTable();
 </script>
+
 </body>
 </html>
