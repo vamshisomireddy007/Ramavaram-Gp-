@@ -10,22 +10,29 @@
     body { margin: 0; background: var(--bg); color: #222; padding-bottom: 40px; }
     header { background: var(--primary); color: #fff; padding: 16px; position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; }
     header h1 { margin: 0; font-size: 1.15rem; }
-    .badge { background: #fff; color: var(--primary); padding: 4px 10px; border-radius: 12px; font-weight: 700; font-size: 0.85rem; }
+    .badge { background: #fff; color: var(--primary); padding: 4px 12px; border-radius: 12px; font-weight: 700; font-size: 0.9rem; }
     .container { max-width: 640px; margin: 16px auto; padding: 0 12px; }
     .card { background: var(--card); border-radius: 10px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
     h2 { margin-top: 0; font-size: 1rem; color: var(--primary); border-bottom: 1px solid #eee; padding-bottom: 8px; }
     label { display: block; font-size: 0.88rem; font-weight: 600; margin: 10px 0 4px; }
     input, select, textarea { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 1rem; background: #fff; }
-    .member-box { background: #f9fbf9; border: 1px solid #c8e6c9; border-radius: 8px; padding: 12px; margin-bottom: 12px; position: relative; }
+    .member-box { background: #f9fbf9; border: 1px solid #c8e6c9; border-radius: 8px; padding: 12px; margin-bottom: 12px; }
     .member-header { display: flex; justify-content: space-between; align-items: center; font-weight: 700; color: var(--primary); margin-bottom: 6px; }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .btn { display: inline-block; width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; margin-top: 8px; }
+    .btn { display: block; width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; margin-top: 8px; text-align: center; }
     .btn-add { background: #e8f5e9; color: var(--primary); border: 1px dashed var(--primary); }
     .btn-save { background: var(--primary); color: #fff; }
     .btn-export { background: #0277bd; color: #fff; }
-    .btn-remove { background: #ffebee; color: #c62828; border: none; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; cursor: pointer; }
+    .btn-remove { background: #ffebee; color: #c62828; border: none; padding: 4px 10px; border-radius: 4px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
     .btn-clear { background: #eeeeee; color: #555; font-size: 0.85rem; padding: 8px; }
-    .status { text-align: center; font-size: 0.9rem; color: #2e7d32; font-weight: 600; margin-top: 8px; }
+    .status { text-align: center; font-size: 0.95rem; color: #1b5e20; background: #e8f5e9; padding: 10px; border-radius: 6px; font-weight: 600; margin-top: 10px; display: none; }
+    
+    /* Saved Households List Styling */
+    .hh-item { border: 1px solid #e0e0e0; border-left: 4px solid var(--primary); border-radius: 6px; padding: 10px 12px; margin-bottom: 10px; background: #fafafa; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .hh-info { font-size: 0.9rem; line-height: 1.4; }
+    .hh-title { font-weight: 700; color: #111; font-size: 0.95rem; }
+    .hh-sub { color: #555; font-size: 0.82rem; }
+    .empty-msg { color: #777; font-size: 0.9rem; text-align: center; padding: 12px 0; }
   </style>
 </head>
 <body>
@@ -63,7 +70,7 @@
         </div>
         <div>
           <label>Mobile Number</label>
-          <input type="tel" id="mobile" pattern="[0-9]{10}" placeholder="10-digit number" />
+          <input type="tel" id="mobile" placeholder="10-digit number" />
         </div>
       </div>
 
@@ -96,7 +103,7 @@
     <div class="card">
       <h2>2. Family Members</h2>
       <div id="membersContainer"></div>
-      <button type="button" class="btn btn-add" onclick="addMember()">+ Add Family Member</button>
+      <button type="button" class="btn btn-add" id="addMemberBtn">+ Add Family Member</button>
     </div>
 
     <!-- SECTION 3: AMENITIES -->
@@ -130,31 +137,49 @@
     <div class="status" id="statusMsg"></div>
   </form>
 
-  <!-- DATA EXPORT CARD -->
+  <!-- SECTION 4: ENTERED HOUSEHOLDS LIST -->
   <div class="card" style="margin-top: 20px;">
-    <h2>4. Data Export (Offline Storage)</h2>
+    <h2>4. Saved Households List (<span id="listCount">0</span>)</h2>
+    <div id="householdList"></div>
+  </div>
+
+  <!-- SECTION 5: DATA EXPORT -->
+  <div class="card">
+    <h2>5. Export Survey Data</h2>
     <p style="font-size: 0.85rem; color: #555; margin-top: 0;">
-      Records are saved on this phone even without internet. Export to CSV anytime to open in Excel or Google Sheets.
+      Records stay saved on this phone offline. Download CSV to open in Excel or Google Sheets.
     </p>
-    <button type="button" class="btn btn-export" onclick="exportCSV()">Download Survey Data (CSV)</button>
-    <button type="button" class="btn btn-clear" onclick="clearData()">Clear Saved Phone Data</button>
+    <button type="button" class="btn btn-export" id="exportBtn">Download Survey Data (CSV)</button>
+    <button type="button" class="btn btn-clear" id="clearBtn">Clear All Saved Data</button>
   </div>
 </div>
 
 <script>
-  const STORAGE_KEY = 'gp_household_survey_v2';
-  let memberCount = 0;
+document.addEventListener('DOMContentLoaded', function() {
+  const STORAGE_KEY = 'gp_household_survey_v3';
+  const membersContainer = document.getElementById('membersContainer');
+  const surveyForm = document.getElementById('surveyForm');
+  const statusMsg = document.getElementById('statusMsg');
+
+  function renumberMembers() {
+    const boxes = membersContainer.querySelectorAll('.member-box');
+    boxes.forEach((box, index) => {
+      const num = index + 1;
+      box.querySelector('.member-title').textContent = `Member #${num}`;
+      const removeBtn = box.querySelector('.btn-remove');
+      if (removeBtn) {
+        removeBtn.style.display = boxes.length > 1 ? 'inline-block' : 'none';
+      }
+    });
+  }
 
   function addMember() {
-    memberCount++;
-    const container = document.getElementById('membersContainer');
     const div = document.createElement('div');
     div.className = 'member-box';
-    div.id = `member-${memberCount}`;
     div.innerHTML = `
       <div class="member-header">
-        <span>Member #${memberCount}</span>
-        ${memberCount > 1 ? `<button type="button" class="btn-remove" onclick="removeMember(${memberCount})">Remove</button>` : ''}
+        <span class="member-title">Member</span>
+        <button type="button" class="btn-remove">Remove</button>
       </div>
       <label>Full Name *</label>
       <input type="text" class="m-name" required />
@@ -183,19 +208,166 @@
         <option>Retired / Elderly</option>
       </select>
     `;
-    container.appendChild(div);
-  }
 
-  function removeMember(id) {
-    document.getElementById(`member-${id}`).remove();
+    div.querySelector('.btn-remove').addEventListener('click', function() {
+      div.remove();
+      renumberMembers();
+    });
+
+    membersContainer.appendChild(div);
+    renumberMembers();
   }
 
   function getSavedRecords() {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    } catch (err) {
+      return [];
+    }
   }
 
-  function updateBadge() {
-    document.getElementById('savedCount').textContent = `Saved: ${getSavedRecords().length}`;
+  function saveRecords(records) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    renderSavedList();
   }
 
-  document.getElementById('surveyForm').addEventListener('submit
+  function renderSavedList() {
+    const records = getSavedRecords();
+    document.getElementById('savedCount').textContent = `Saved: ${records.length}`;
+    document.getElementById('listCount').textContent = records.length;
+
+    const listEl = document.getElementById('householdList');
+    if (records.length === 0) {
+      listEl.innerHTML = '<div class="empty-msg">No households saved yet. Fill the form above and tap Save.</div>';
+      return;
+    }
+
+    listEl.innerHTML = '';
+    // Show newest entries at the top
+    records.slice().reverse().forEach((r, revIdx) => {
+      const actualIndex = records.length - 1 - revIdx;
+      const memberNames = r.members.map(m => `${m.name} (${m.age})`).join(', ');
+      
+      const item = document.createElement('div');
+      item.className = 'hh-item';
+      item.innerHTML = `
+        <div class="hh-info">
+          <div class="hh-title">${r.ward} | Door No: ${r.doorNo} — ${r.headName}</div>
+          <div class="hh-sub">
+            S/o or W/o: ${r.relationName} ${r.assessmentNo ? `| Assmt: ${r.assessmentNo}` : ''}<br/>
+            Members (${r.members.length}): ${memberNames}
+          </div>
+        </div>
+        <button type="button" class="btn-remove">Delete</button>
+      `;
+
+      item.querySelector('.btn-remove').addEventListener('click', function() {
+        if (confirm(`Delete Door No. ${r.doorNo} (${r.headName})?`)) {
+          const updated = getSavedRecords();
+          updated.splice(actualIndex, 1);
+          saveRecords(updated);
+        }
+      });
+
+      listEl.appendChild(item);
+    });
+  }
+
+  document.getElementById('addMemberBtn').addEventListener('click', addMember);
+
+  surveyForm.addEventListener('submit', function(e) {
+    e.preventDefault();
+    const savedWard = document.getElementById('ward').value;
+
+    const memberBoxes = membersContainer.querySelectorAll('.member-box');
+    const members = Array.from(memberBoxes).map(box => ({
+      name: box.querySelector('.m-name').value.trim(),
+      age: box.querySelector('.m-age').value,
+      gender: box.querySelector('.m-gender').value,
+      occupation: box.querySelector('.m-occupation').value
+    }));
+
+    const record = {
+      timestamp: new Date().toLocaleString(),
+      ward: savedWard,
+      doorNo: document.getElementById('doorNo').value.trim(),
+      assessmentNo: document.getElementById('assessmentNo').value.trim(),
+      headName: document.getElementById('headName').value.trim(),
+      relationName: document.getElementById('relationName').value.trim(),
+      mobile: document.getElementById('mobile').value.trim(),
+      category: document.getElementById('category').value,
+      rationCard: document.getElementById('rationCard').value,
+      rationCardNo: document.getElementById('rationCardNo').value.trim(),
+      houseType: document.getElementById('houseType').value,
+      toilet: document.getElementById('toilet').value,
+      water: document.getElementById('water').value,
+      remarks: document.getElementById('remarks').value.trim(),
+      members: members
+    };
+
+    const records = getSavedRecords();
+    records.push(record);
+    saveRecords(records);
+
+    // Reset form while keeping Ward selected
+    surveyForm.reset();
+    document.getElementById('ward').value = savedWard;
+    membersContainer.innerHTML = '';
+    addMember();
+
+    statusMsg.textContent = `✓ Saved Door No. ${record.doorNo} (${members.length} members). Total saved: ${records.length}`;
+    statusMsg.style.display = 'block';
+    setTimeout(() => { statusMsg.style.display = 'none'; }, 5000);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  document.getElementById('exportBtn').addEventListener('click', function() {
+    const records = getSavedRecords();
+    if (!records.length) {
+      alert('No survey records saved yet.');
+      return;
+    }
+
+    const headers = [
+      'Timestamp', 'Ward', 'Door No', 'Assessment No', 'Head of Household',
+      'Father / Husband Name', 'Mobile', 'Category', 'Ration Card Type',
+      'Ration Card No', 'House Type', 'Toilet', 'Water',
+      'Member No', 'Member Name', 'Age', 'Gender', 'Occupation', 'Remarks'
+    ];
+
+    const rows = [headers.join(',')];
+    records.forEach(r => {
+      r.members.forEach((m, idx) => {
+        const row = [
+          r.timestamp, r.ward, r.doorNo, r.assessmentNo, r.headName,
+          r.relationName, r.mobile, r.category, r.rationCard,
+          r.rationCardNo, r.houseType, r.toilet, r.water,
+          idx + 1, m.name, m.age, m.gender, m.occupation, r.remarks
+        ].map(val => `"${String(val || '').replace(/"/g, '""')}"`);
+        rows.push(row.join(','));
+      });
+    });
+
+    const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `GP_Household_Survey_${new Date().toISOString().slice(0,10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  });
+
+  document.getElementById('clearBtn').addEventListener('click', function() {
+    if (confirm('Are you sure? Export CSV first before clearing all saved data!')) {
+      localStorage.removeItem(STORAGE_KEY);
+      renderSavedList();
+    }
+  });
+
+  // Start with Member #1 and load existing saved list
+  addMember();
+  renderSavedList();
+});
+</script>
+</body>
+</html>
