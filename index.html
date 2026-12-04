@@ -7,7 +7,7 @@
 
   <!-- PWA Meta Tags -->
   <meta name="theme-color" content="#065f46" />
-  <meta name="description" content="Gram Panchayat Ramavaram, Mandal Kodakandla, District Jangaon - Village Household Survey & Excel Export System (Wards 1-12)" />
+  <meta name="description" content="Gram Panchayat Ramavaram, Mandal Kodakandla, District Jangaon - Village Household Survey (Wards 1-12)" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -15,328 +15,595 @@
   <link rel="manifest" href="./manifest.json" />
   <link id="apple-touch-icon" rel="apple-touch-icon" href="" />
 
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- SheetJS for Excel (.xlsx) Export -->
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
-
   <style>
+    *, *::before, *::after { box-sizing: border-box; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: #f8fafc;
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f1f5f9;
+      color: #1e293b;
+      line-height: 1.45;
       -webkit-tap-highlight-color: transparent;
     }
     .hidden { display: none !important; }
+
+    /* Header */
+    .topbar {
+      background: #064e3b;
+      color: #ffffff;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .gp-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .gp-subtitle {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: #a7f3d0;
+      font-weight: 500;
+    }
+    .badge-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #065f46;
+      color: #d1fae5;
+      border: 1px solid rgba(167, 243, 208, 0.35);
+    }
+    .badge-offline {
+      background: #78350f;
+      color: #fef3c7;
+      border-color: #f59e0b;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34d399;
+    }
+    .dot-offline { background: #fbbf24; }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    button, .btn {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 9px 14px;
+      transition: background 0.15s, transform 0.05s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    button:active { transform: scale(0.98); }
+    .btn-amber { background: #fbbf24; color: #0f172a; }
+    .btn-amber:hover { background: #f59e0b; }
+    .btn-dark-green { background: #065f46; color: #ecfdf5; border: 1px solid #047857; }
+    .btn-dark-green:hover { background: #047857; }
+    .btn-primary { background: #047857; color: #ffffff; box-shadow: 0 2px 5px rgba(4,120,87,0.25); }
+    .btn-primary:hover { background: #065f46; }
+    .btn-soft-green { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+    .btn-soft-green:hover { background: #d1fae5; }
+    .btn-gray { background: #e2e8f0; color: #334155; }
+    .btn-gray:hover { background: #cbd5e1; }
+    .btn-edit { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; padding: 6px 10px; font-size: 12px; }
+    .btn-edit:hover { background: #fde68a; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; padding: 6px 10px; font-size: 12px; }
+    .btn-danger:hover { background: #fecaca; }
+
+    /* Install Banner */
+    .install-banner {
+      background: #ecfdf5;
+      border-bottom: 1px solid #a7f3d0;
+      padding: 10px 16px;
+    }
+    .install-banner-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      color: #064e3b;
+    }
+
+    /* Container & Cards */
+    .container {
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 18px 16px 40px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    @media (min-width: 768px) {
+      .stats-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .stat-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .stat-label { font-size: 12px; color: #64748b; font-weight: 600; margin: 0; }
+    .stat-value { font-size: 24px; font-weight: 800; margin: 4px 0 0; color: #065f46; }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+    .card-header {
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .card-header.editing {
+      background: #fef3c7;
+      border-bottom-color: #fcd34d;
+    }
+    .card-title { margin: 0; font-size: 16px; font-weight: 700; color: #0f172a; }
+    .card-subtitle { margin: 2px 0 0; font-size: 12px; color: #64748b; }
+    .card-body { padding: 18px; }
+
+    /* Form Grid */
+    .section-heading {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #065f46;
+      margin: 0 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .section-block { margin-bottom: 20px; }
+
+    .grid-4, .grid-3, .grid-5 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 640px) {
+      .grid-4, .grid-3, .grid-5 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 1024px) {
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+      .grid-4 { grid-template-columns: repeat(4, 1fr); }
+      .grid-5 { grid-template-columns: repeat(5, 1fr); }
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+    .req { color: #dc2626; }
+
+    input[type="text"], input[type="tel"], select {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 14px;
+      color: #0f172a;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input:focus, select:focus {
+      background: #ffffff;
+      border-color: #047857;
+      box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.15);
+    }
+    select:disabled {
+      background: #e2e8f0;
+      color: #64748b;
+      cursor: not-allowed;
+    }
+
+    /* Family Member Rows */
+    .member-header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .member-row {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      align-items: end;
+    }
+    @media (min-width: 768px) {
+      .member-row {
+        grid-template-columns: 2.2fr 1.1fr 1.6fr 1.6fr auto;
+      }
+    }
+
+    .form-footer {
+      border-top: 1px solid #e2e8f0;
+      padding-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* Search & Filter Bar */
+    .filter-bar {
+      background: #f8fafc;
+      padding: 12px 18px;
+      border-bottom: 1px solid #e2e8f0;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 768px) {
+      .filter-bar { grid-template-columns: 2fr 1fr; }
+    }
+
+    /* Table */
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      min-width: 820px;
+    }
+    th {
+      background: #f1f5f9;
+      color: #475569;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 11px 14px;
+      border-bottom: 1px solid #cbd5e1;
+    }
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 13px;
+      vertical-align: top;
+    }
+    tr:hover td { background: #f8fafc; }
+
+    .ward-pill {
+      display: inline-block;
+      background: #d1fae5;
+      color: #065f46;
+      font-weight: 800;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 4px;
+    }
+    .count-pill {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1e40af;
+      font-weight: 700;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 4px;
+    }
+    .member-line { font-size: 12px; color: #334155; margin-bottom: 3px; }
+    .mono { font-family: monospace; color: #475569; font-size: 11px; }
+
+    .empty-box {
+      text-align: center;
+      padding: 36px 16px;
+      color: #64748b;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      left: 18px;
+      max-width: 420px;
+      margin-left: auto;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .toast-dot { width: 10px; height: 10px; border-radius: 50%; background: #10b981; shrink: 0; }
+    .toast-dot.error { background: #ef4444; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 90;
+    }
+    .modal-box {
+      background: #ffffff;
+      border-radius: 16px;
+      max-width: 480px;
+      width: 100%;
+      overflow: hidden;
+      box-shadow: 0 20px 35px rgba(0,0,0,0.25);
+    }
+
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: #64748b;
+      padding: 16px;
+      border-top: 1px solid #e2e8f0;
+      background: #ffffff;
+    }
   </style>
 </head>
-<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+<body>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-4 right-4 left-4 sm:left-auto z-50 hidden transition-all duration-300">
-    <div class="flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium bg-white border-slate-200 text-slate-800">
-      <span id="toastDot" class="w-2.5 h-2.5 rounded-full bg-emerald-600 shrink-0"></span>
-      <span id="toastMessage">Saved successfully</span>
+  <div id="toast" class="toast hidden">
+    <span id="toastDot" class="toast-dot"></span>
+    <span id="toastMessage">Saved</span>
+  </div>
+
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1 class="gp-title">
+          <span>Gram Panchayat: Ramavaram</span>
+          <span id="networkBadge" class="badge-status">
+            <span id="networkDot" class="dot"></span>
+            <span id="networkText">Online</span>
+          </span>
+        </h1>
+        <p class="gp-subtitle">Mandal: Kodakandla &bull; District: Jangaon &bull; Village Household Survey (Wards 1–12)</p>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn-amber" onclick="triggerInstall()">Install App</button>
+        <button type="button" class="btn-dark-green" onclick="openModal('helpModal')">Install Help</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Install Banner -->
+  <div id="installBanner" class="install-banner hidden">
+    <div class="install-banner-inner">
+      <span><strong>Install GP Ramavaram App:</strong> Add to Home Screen for offline village survey access.</span>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn-primary" style="padding:5px 12px; font-size:12px;" onclick="triggerInstall()">Install</button>
+        <button type="button" class="btn-gray" style="padding:5px 10px; font-size:12px;" onclick="dismissInstallBanner()">✕</button>
+      </div>
     </div>
   </div>
 
-  <!-- ==================== MAIN DASHBOARD (OPENS DIRECTLY) ==================== -->
-  <div id="mainApp" class="flex-1 flex flex-col">
+  <!-- Main Content -->
+  <main class="container">
 
-    <!-- Top Navigation Bar -->
-    <header class="bg-emerald-900 text-white shadow-md sticky top-0 z-30">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="font-bold text-base sm:text-lg leading-tight">Gram Panchayat: Ramavaram</h1>
-            <span id="networkBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-800 text-emerald-200 border border-emerald-600/40">
-              <span id="networkDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-              <span id="networkText">Online</span>
-            </span>
-          </div>
-          <p class="text-emerald-200 text-xs sm:text-sm font-medium mt-0.5">
-            Mandal: Kodakandla &bull; District: Jangaon &bull; Village Household Survey (Wards 1–12)
-          </p>
-        </div>
-
-        <div class="flex items-center gap-2 flex-wrap">
-          <button type="button" onclick="triggerInstall()"
-            class="px-3.5 py-1.5 bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold rounded-lg text-xs shadow-sm transition">
-            Install App
-          </button>
-
-          <button type="button" onclick="openModal('githubModal')"
-            class="px-3 py-1.5 bg-emerald-800 hover:bg-emerald-700 text-emerald-100 rounded-lg text-xs font-medium border border-emerald-700 transition">
-            Install Help
-          </button>
-        </div>
+    <!-- Stats Summary -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <p class="stat-label">Total Households</p>
+        <p id="statHouseholds" class="stat-value">0</p>
       </div>
-    </header>
-
-    <!-- Mobile App Install Banner -->
-    <div id="installBanner" class="hidden bg-emerald-50 border-b border-emerald-200 px-4 py-2.5">
-      <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
-        <p class="text-xs sm:text-sm text-emerald-900">
-          <strong>Install GP Ramavaram App:</strong> Add to your Home Screen for one-tap offline village survey access.
-        </p>
-        <div class="flex items-center gap-2 shrink-0">
-          <button type="button" onclick="triggerInstall()" class="px-3 py-1 bg-emerald-700 text-white text-xs font-semibold rounded-lg">Install</button>
-          <button type="button" onclick="dismissInstallBanner()" class="text-slate-500 px-2 py-1 text-xs font-bold">✕</button>
-        </div>
+      <div class="stat-card">
+        <p class="stat-label">Total Family Members</p>
+        <p id="statMembers" class="stat-value" style="color:#1d4ed8;">0</p>
+      </div>
+      <div class="stat-card">
+        <p class="stat-label">Pension Beneficiaries</p>
+        <p id="statPensions" class="stat-value" style="color:#b45309;">0</p>
+      </div>
+      <div class="stat-card">
+        <p class="stat-label">Tap Water Connections</p>
+        <p id="statWater" class="stat-value" style="color:#0e7490;">0</p>
       </div>
     </div>
 
-    <!-- Main Content Container -->
-    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-6 flex-1">
-
-      <!-- Summary Stats Cards -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-          <p class="text-xs font-medium text-slate-500">Total Households</p>
-          <p id="statHouseholds" class="text-2xl font-bold text-emerald-800 mt-1">0</p>
+    <!-- Household Entry / Edit Form -->
+    <section id="formSection" class="card">
+      <div id="formHeader" class="card-header">
+        <div>
+          <h2 id="formTitle" class="card-title">New Household Entry — GP Ramavaram</h2>
+          <p id="formSubtitle" class="card-subtitle">Mandal: Kodakandla, District: Jangaon • Fill all household & family details below</p>
         </div>
-
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-          <p class="text-xs font-medium text-slate-500">Total Family Members</p>
-          <p id="statMembers" class="text-2xl font-bold text-blue-800 mt-1">0</p>
-        </div>
-
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-          <p class="text-xs font-medium text-slate-500">Pension Beneficiaries</p>
-          <p id="statPensions" class="text-2xl font-bold text-amber-700 mt-1">0</p>
-        </div>
-
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-          <p class="text-xs font-medium text-slate-500">Tap Water Connections</p>
-          <p id="statWater" class="text-2xl font-bold text-cyan-800 mt-1">0</p>
-        </div>
+        <button type="button" id="cancelEditBtn" class="btn-edit hidden" onclick="resetForm()">✕ Cancel Edit</button>
       </div>
 
-      <!-- ==================== HOUSEHOLD DATA ENTRY / EDIT FORM ==================== -->
-      <section id="formSection" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div id="formHeader" class="bg-slate-50 border-b border-slate-200 px-5 py-4 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 id="formTitle" class="font-bold text-slate-800 text-base">New Household Entry — GP Ramavaram</h2>
-            <p id="formSubtitle" class="text-xs text-slate-500">Mandal: Kodakandla, District: Jangaon • Fill in house, utility, scheme, and family member details</p>
-          </div>
+      <div class="card-body">
+        <input type="hidden" id="editRecordId" value="" />
 
-          <button type="button" id="cancelEditBtn" onclick="resetForm()" class="hidden px-3 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-lg text-xs font-semibold transition">
-            ✕ Cancel Edit Mode
-          </button>
-        </div>
-
-        <form id="householdForm" onsubmit="handleSaveHousehold(event)" class="p-5 sm:p-6 space-y-6">
-          <input type="hidden" id="editRecordId" value="" />
-
-          <!-- Section 1: Location & Identification -->
-          <div>
-            <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-800 mb-3">
-              1. Property & Identification Details
-            </h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Ward Number (1–12) <span class="text-red-500">*</span></label>
-                <select id="wardNumber" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-600 outline-none">
-                  <option value="">-- Select Ward --</option>
-                  <option value="Ward 1">Ward 1</option>
-                  <option value="Ward 2">Ward 2</option>
-                  <option value="Ward 3">Ward 3</option>
-                  <option value="Ward 4">Ward 4</option>
-                  <option value="Ward 5">Ward 5</option>
-                  <option value="Ward 6">Ward 6</option>
-                  <option value="Ward 7">Ward 7</option>
-                  <option value="Ward 8">Ward 8</option>
-                  <option value="Ward 9">Ward 9</option>
-                  <option value="Ward 10">Ward 10</option>
-                  <option value="Ward 11">Ward 11</option>
-                  <option value="Ward 12">Ward 12</option>
-                </select>
-              </div>
-
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">House Number <span class="text-red-500">*</span></label>
-                <input type="text" id="houseNumber" required placeholder="e.g. 1-45/A"
-                  class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-600 outline-none" />
-              </div>
-
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Assessment Number <span class="text-red-500">*</span></label>
-                <input type="text" id="assessmentNumber" required placeholder="e.g. 10452"
-                  class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-600 outline-none" />
-              </div>
-
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Ration Card Number</label>
-                <input type="text" id="rationCard" placeholder="e.g. 361200458912"
-                  class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-600 outline-none uppercase" />
-              </div>
-            </div>
-          </div>
-
-          <!-- Section 2: Head of Household & Contact -->
-          <div class="pt-4 border-t border-slate-100">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-800 mb-3">
-              2. Head of Household & Contact
-            </h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Head of Family Name <span class="text-red-500">*</span></label>
-                <input type="text" id="headName" required placeholder="Full Name"
-                  class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-600 outline-none" />
-              </div>
-
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Father / Husband Name <span class="text-red-500">*</span></label>
-                <input type="text" id="fatherName" required placeholder="Father or Husband Name"
-                  class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-600 outline-none" />
-              </div>
-
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Phone Number (10 Digits) <span class="text-red-500">*</span></label>
-                <input type="tel" id="phoneNumber" required maxlength="10" pattern="[0-9]{10}" placeholder="e.g. 9876543210"
-                  oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)"
-                  class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-600 outline-none" />
-              </div>
-            </div>
-          </div>
-
-          <!-- Section 3: Housing, Water & Welfare Schemes -->
-          <div class="pt-4 border-t border-slate-100">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-800 mb-3">
-              3. Housing, Water Connection & Government Welfare
-            </h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">House Type <span class="text-red-500">*</span></label>
-                <select id="houseType" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-600 outline-none">
-                  <option value="">-- Select Type --</option>
-                  <option value="RCC Slab (Pucca)">RCC Slab (Pucca)</option>
-                  <option value="Tiled / Sheet Roof (Semi-Pucca)">Tiled / Sheet Roof (Semi-Pucca)</option>
-                  <option value="Hut / Mud (Kutcha)">Hut / Mud (Kutcha)</option>
-                  <option value="Duplex / Multi-Storey">Duplex / Multi-Storey</option>
-                </select>
-              </div>
-
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Water Connection <span class="text-red-500">*</span></label>
-                <select id="waterConnection" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-600 outline-none">
-                  <option value="">-- Select Status --</option>
-                  <option value="Yes - Domestic Tap">Yes - Domestic Tap</option>
-                  <option value="Yes - Commercial / Non-Domestic">Yes - Commercial</option>
-                  <option value="No - Public Standpost">No - Public Standpost</option>
-                  <option value="No - Own Borewell">No - Own Borewell</option>
-                </select>
-              </div>
-
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Govt. Housing Scheme <span class="text-red-500">*</span></label>
-                <select id="housingScheme" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-600 outline-none">
-                  <option value="None / Own House">None / Own House</option>
-                  <option value="Indiramma Indlu">Indiramma Indlu</option>
-                  <option value="2BHK Dignity Housing">2BHK Dignity Housing</option>
-                  <option value="PMAY (Pradhan Mantri Awas Yojana)">PMAY (Pradhan Mantri Awas Yojana)</option>
-                  <option value="Other State/Central Scheme">Other State/Central Scheme</option>
-                </select>
-              </div>
-
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Government Pension <span class="text-red-500">*</span></label>
-                <select id="hasPension" required onchange="togglePensionType()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-600 outline-none">
-                  <option value="No">No</option>
-                  <option value="Yes">Yes</option>
-                </select>
-              </div>
-
-              <div id="pensionTypeWrapper" class="opacity-50 pointer-events-none">
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Type of Pension</label>
-                <select id="pensionType" disabled class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-600 outline-none">
-                  <option value="Not Applicable">Not Applicable</option>
-                  <option value="Old Age Pension">Old Age Pension</option>
-                  <option value="Widow Pension">Widow Pension</option>
-                  <option value="Divyang / Disabled Pension">Divyang / Disabled Pension</option>
-                  <option value="Single Woman Pension">Single Woman Pension</option>
-                  <option value="Beedi / Toddy / Weaver Worker">Beedi / Toddy / Weaver Worker</option>
-                  <option value="Filaria / Dialysis Patient">Filaria / Dialysis Patient</option>
-                  <option value="Retired Govt / Service Pension">Retired Govt / Service Pension</option>
-                </select>
-              </div>
-            </div>
-          </div>
-
-          <!-- Section 4: Family Members Dynamic Repeater -->
-          <div class="pt-4 border-t border-slate-100">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <div>
-                <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-800">
-                  4. Family Members Details (Total Members: <span id="memberCountBadge" class="text-emerald-700 font-extrabold">1</span>)
-                </h3>
-                <p class="text-xs text-slate-500">Add every member living in this household with Gender, Occupation, and 12-digit Aadhaar</p>
-              </div>
-
-              <button type="button" onclick="addFamilyMemberRow()"
-                class="px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-xl text-xs font-bold transition">
-                + Add Family Member
-              </button>
+        <!-- 1. Property & Identification -->
+        <div class="section-block">
+          <h3 class="section-heading">1. Property & Identification Details</h3>
+          <div class="grid-4">
+            <div>
+              <label class="field-label" for="wardNumber">Ward Number (1–12) <span class="req">*</span></label>
+              <select id="wardNumber">
+                <option value="">-- Select Ward --</option>
+                <option value="Ward 1">Ward 1</option>
+                <option value="Ward 2">Ward 2</option>
+                <option value="Ward 3">Ward 3</option>
+                <option value="Ward 4">Ward 4</option>
+                <option value="Ward 5">Ward 5</option>
+                <option value="Ward 6">Ward 6</option>
+                <option value="Ward 7">Ward 7</option>
+                <option value="Ward 8">Ward 8</option>
+                <option value="Ward 9">Ward 9</option>
+                <option value="Ward 10">Ward 10</option>
+                <option value="Ward 11">Ward 11</option>
+                <option value="Ward 12">Ward 12</option>
+              </select>
             </div>
 
-            <div id="familyMembersContainer" class="space-y-3"></div>
-          </div>
+            <div>
+              <label class="field-label" for="houseNumber">House Number <span class="req">*</span></label>
+              <input type="text" id="houseNumber" placeholder="e.g. 1-45/A" />
+            </div>
 
-          <!-- Form Submit Buttons -->
-          <div class="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-end gap-3">
-            <button type="button" onclick="resetForm()"
-              class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm transition">
-              Clear Form
-            </button>
-            <button type="submit" id="submitBtn"
-              class="px-6 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl shadow-md transition text-sm">
-              <span id="submitBtnText">Save Household Record</span>
-            </button>
-          </div>
-        </form>
-      </section>
+            <div>
+              <label class="field-label" for="assessmentNumber">Assessment Number <span class="req">*</span></label>
+              <input type="text" id="assessmentNumber" placeholder="e.g. 10452" />
+            </div>
 
-      <!-- ==================== SAVED RECORDS & EXCEL EXPORT SECTION ==================== -->
-      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="p-5 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div>
-            <h2 class="font-bold text-slate-800 text-base">GP Ramavaram — Collected Household Register</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Search, filter by ward, edit any entry to correct mistakes, or export to Excel (.xlsx)</p>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2.5">
-            <button type="button" onclick="exportToExcel()"
-              class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl text-xs sm:text-sm shadow-sm transition">
-              Export to Excel (.xlsx)
-            </button>
-
-            <button type="button" onclick="exportBackupJSON()"
-              class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs transition">
-              Backup JSON
-            </button>
-
-            <label class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs cursor-pointer transition">
-              Restore JSON
-              <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
-            </label>
+            <div>
+              <label class="field-label" for="rationCard">Ration Card Number</label>
+              <input type="text" id="rationCard" placeholder="e.g. 361200458912" style="text-transform:uppercase;" />
+            </div>
           </div>
         </div>
 
-        <!-- Filter & Search Bar -->
-        <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div class="sm:col-span-2">
-            <input type="text" id="searchInput" oninput="renderTable()"
-              placeholder="Search by Name, House No, Assessment No, Ration Card, Phone, or Aadhaar..."
-              class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-emerald-600 outline-none" />
-          </div>
+        <!-- 2. Head of Household & Contact -->
+        <div class="section-block">
+          <h3 class="section-heading">2. Head of Household & Contact</h3>
+          <div class="grid-3">
+            <div>
+              <label class="field-label" for="headName">Head of Family Name <span class="req">*</span></label>
+              <input type="text" id="headName" placeholder="Full Name" />
+            </div>
 
-          <div>
-            <select id="wardFilter" onchange="renderTable()"
-              class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-emerald-600 outline-none">
-              <option value="ALL">All Wards (Wards 1–12)</option>
-              <option value="Ward 1">Ward 1</option>
-              <option value="Ward 2">Ward 2</option>
-              <option value="Ward 3">Ward 3</option>
-              <option value="Ward 4">Ward 4</option>
-              <option value="Ward 5">Ward 5</option>
-              <option value="Ward 6">Ward 6</option>
-              <option value="Ward 
+            <div>
+              <label class="field-label" for="fatherName">Father / Husband Name <span class="req">*</span></label>
+              <input type="text" id="fatherName" placeholder="Father or Husband Name" />
+            </div>
+
+            <div>
+              <label class="field-label" for="phoneNumber">Phone Number (10 Digits) <span class="req">*</span></label>
+              <input type="tel" id="phoneNumber" maxlength="10" placeholder="e.g. 9876543210"
+                oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Housing, Water & Welfare -->
+        <div class="section-block">
+          <h3 class="section-heading">3. Housing, Water Connection & Government Welfare</h3>
+          <div class="grid-5">
+            <div>
+              <label class="field-label" for="houseType">House Type <span class="req">*</span></label>
+              <select id="houseType">
+                <option value="">-- Select Type --</option>
+                <option value="RCC Slab (Pucca)">RCC Slab (Pucca)</option>
+                <option value="Tiled / Sheet Roof (Semi-Pucca)">Tiled / Sheet Roof (Semi-Pucca)</option>
+                <option value="Hut / Mud (Kutcha)">Hut / Mud (Kutcha)</option>
+                <option value="Duplex / Multi-Storey">Duplex / Multi-Storey</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="field-label" for="waterConnection">Water Connection <span class="req">*</span></label>
+              <select id="waterConnection">
+                <option value="">-- Select Status --</option>
+                <option value="Yes - Domestic Tap">Yes - Domestic Tap</option>
+                <option value="Yes - Commercial / Non-Domestic">Yes - Commercial</option>
+                <option value="No - Public Standpost">No - Public Standpost</option>
+                <option value="No - Own Borewell">No - Own Borewell</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="field-label" for="housingScheme">Govt. Housing Scheme <span class="req">*</span></label>
+              <select id="housingScheme">
+                <option value="None / Own House">None / Own House</option>
+                <option value="Indiramma Indlu">Indiramma Indlu</option>
+                <option value="2BHK Dignity Housing">2BHK Dignity Housing</option>
+                <option value="PMAY (Pradhan Mantri Awas Yojana)">PMAY (Pradhan Mantri Awas Yojana)</option>
+                <option value="Other State/Central Scheme">Other State/Central Scheme</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="field-label" for="hasPension">Government Pension <span class="req">*</span></label>
+              <select id="hasPension" onchange="handlePensionChange()">
+                <option value="No">No</option>
+                <option value="Yes">Yes</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="field-label" for="pensionType">Type of Pension</label>
+              <select id="pensionType" disabled>
+                <option value="Not Applicable">Not Applicable</option>
+                <option value="Old Age Pension">Old Age Pension</option>
+                <option value="Widow Pension">Widow Pension</option>
+                <option value="Divyang / Disabled Pension">Divyang / Disabled Pension</option>
+                <option value="Single Woman Pension">Single Woman Pension</option>
+                <option value="Beedi / Toddy / Weaver Worker">Beedi / Toddy / Weaver Worker</option>
+                <option value="Filaria / Dialysis Patient">Filaria / Dialysis Patient</option>
+                <option value="Retired Govt / Service Pension">Retired Govt / Service Pension</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Fam
